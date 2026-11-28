@@ -55,6 +55,11 @@ ML_Project/
 │   ├── analysis_f_importance.py    # built-in + permutation + group importance + PDP
 │   └── analysis_f_shap.py          # TreeSHAP: summary, dependence, local explanations
 │
+├── p6_app/                         # functional UI (AERIX style) + FastAPI serve
+│   ├── index.html                  # single-file dashboard (zero build)
+│   ├── serve.py                    # FastAPI: /api/results, /api/features, /api/predict
+│   └── README.md                   # run steps + how to wire the trained model
+│
 └── outputs/
     ├── figures/                    # all matplotlib PNGs
     ├── tables/                     # CSV tables from EDA and analysis
@@ -97,6 +102,33 @@ python p2_eda_features/visualizations.py       # feature & comparison figures
 python p5_analysis/analysis_f_shap.py          # SHAP explanations  (needs P4 models)
 python p5_analysis/analysis_f_importance.py    # feature importance (needs P4 + SHAP)
 ```
+
+---
+
+## Frontend / UI (p6_app)
+
+A functional UI integrated with the pipeline (marking-scheme component 4 —
+*Additional Project Development & UI*). Zero build; shows the **real** pipeline
+output and lets you score a flight at checkpoint T.
+
+```bash
+# Option A — standalone (no backend): just open the file
+#   p6_app/index.html      (double-click)
+
+# Option B — live API (serves the UI + real results + /predict)
+pip install fastapi uvicorn joblib pandas
+uvicorn p6_app.serve:app --reload --port 8000
+#   then open http://localhost:8000/
+```
+
+- **Design**: AERIX "chart-paper" system — B612 + Newsreader fonts, vellum/ink
+  palette, D3-style SVG charts with draw-in animation.
+- **Sections**: Overview · Data & EDA · Benchmark · Analysis (A feature
+  importance + group ablation, C efficiency, E error/reliability) · Predict.
+- **Data source**: every number is read from `outputs/results/*.json` and
+  `outputs/tables/*` — no hardcoded figures.
+- **Live prediction**: `POST /api/predict` returns an illustrative score until
+  the trained model is wired in (one-step guide in `p6_app/README.md`).
 
 ---
 
