@@ -179,7 +179,7 @@ footer{padding:var(--sp-12) 0 var(--sp-8)}
 
 <!-- OVERVIEW -->
 <section class="section" id="overview">
-  <div class="eyebrow reveal">Flight Departure Delay Prediction <span class="mk">·</span> Team 04 <span class="mk">·</span> 20 marks</div>
+  <div class="eyebrow reveal">Flight Departure Delay Prediction <span class="mk">·</span> Team 04</div>
   <h1 class="headline reveal">Two hours before the gate, we predict whether a flight will leave at least 15&nbsp;minutes late.</h1>
   <p class="prose reveal" style="margin-top:16px">Binary classification under a strict time-split protocol: <b>LATE = 1</b> if actual gate departure is ≥ 15&nbsp;min after schedule. Every prediction uses only information knowable at checkpoint <b>T − 2&nbsp;h</b>. On a sealed Jan 25–31 test window, the tuned boosters reach <b>ROC-AUC ≈ 0.80</b> against a 0.50 majority baseline — a well-defended result on a deliberately hard, low-signal problem.</p>
 
@@ -199,7 +199,7 @@ footer{padding:var(--sp-12) 0 var(--sp-8)}
 
 <!-- DATA & EDA -->
 <section class="section" id="data">
-  <div class="eyebrow reveal">01 — Exploratory Analysis &amp; Preprocessing <span class="mk">·</span> 2 marks</div>
+  <div class="eyebrow reveal">01 — Exploratory Analysis &amp; Preprocessing</div>
   <h2 class="section-title reveal">The data, audited against the checkpoint rule</h2>
   <p class="prose reveal" style="margin-bottom:8px">Late risk is strongly shaped by <b>time of day</b> — a calm morning bank near 10% climbing to a ~32% evening peak as delays accumulate through the network. The split is strictly chronological, and every feature group is tagged by when it becomes knowable at T.</p>
 
@@ -252,7 +252,7 @@ footer{padding:var(--sp-12) 0 var(--sp-8)}
 
 <!-- BENCHMARK -->
 <section class="section" id="bench">
-  <div class="eyebrow reveal">02 — Model Benchmarking <span class="mk">·</span> 5 marks</div>
+  <div class="eyebrow reveal">02 — Model Benchmarking</div>
   <h2 class="section-title reveal">Every required model, one protocol</h2>
   <p class="prose reveal">Decision Tree, Random Forest and all five boosting families — tuned by grid search over 3 forward-chaining folds × 3 seeds, refit on all dev data, then scored <b>once</b> on the sealed test window. Reported as mean ± spread, never a single number.</p>
 
@@ -281,7 +281,7 @@ footer{padding:var(--sp-12) 0 var(--sp-8)}
 
 <!-- ANALYSIS -->
 <section class="section" id="analysis">
-  <div class="eyebrow reveal">03 — Extra Analysis &amp; Visualization <span class="mk">·</span> 6 marks <span class="sec2">· A · C · E</span></div>
+  <div class="eyebrow reveal">03 — Extra Analysis &amp; Visualization <span class="sec2">· A · C · E</span></div>
   <h2 class="section-title reveal">Where the signal lives</h2>
   <p class="prose reveal">Three distinct lenses: <b>A</b> what drives predictions (SHAP + group ablation), <b>C</b> what each model costs, <b>E</b> where it stays honest.</p>
 
@@ -322,7 +322,7 @@ footer{padding:var(--sp-12) 0 var(--sp-8)}
 
 <!-- PREDICT -->
 <section class="section" id="predict">
-  <div class="eyebrow reveal">04 — Live Inference · Functional UI <span class="mk">·</span> 2 marks</div>
+  <div class="eyebrow reveal">04 — Live Inference · Functional UI</div>
   <h2 class="section-title reveal">Score a flight at its checkpoint</h2>
   <p class="prose reveal">The mandatory UI. Enter a scheduled flight and what's observable at T − 2 h; the model returns a calibrated late-probability and shows which signals drove it — the SHAP waterfall that explains the best model's reasoning.</p>
 
@@ -379,7 +379,7 @@ footer{padding:var(--sp-12) 0 var(--sp-8)}
 </section>
 
 <footer>
-  <div class="footmap">Marking scheme mapped — EDA <b>2</b> · Benchmark <b>5</b> · Analysis A·C·E <b>6</b> · UI <b>2</b> · Viva <b>5</b> = <span class="mk">20 / 20</span></div>
+  <div class="footmap">Exploratory analysis · Benchmarking · Analysis (A · C · E) · Live prediction UI</div>
   <div class="sources">AERO · AERIX design system (B612 · Newsreader · vellum/ink) · all numbers from <code>outputs/results/*.json</code> &amp; <code>outputs/tables/*</code> · checkpoint T − 2 h · sealed test 2024-01-25.</div>
 </footer>
 </div>
@@ -457,7 +457,7 @@ function drawBench(){const box=document.getElementById('bars');const lo=0.42,hi=
  box.innerHTML=BENCH.map(b=>{const v=b[key],sd=b[sdk]||0;const w=Math.max(1.5,((v-lo)/(hi-lo))*100);
   const sdw=(sd/(hi-lo))*100;
   return `<div class="row ${b.best?'best':''} ${b.base?'base':''}"><div class="nm">${b.m}</div>
-   <div class="track"><div class="fill" data-w="${w}"><span class="whisk" style="left:calc(100% - ${sdw}px);width:${Math.max(2,sdw*2)}px"></span></div></div>
+   <div class="track"><div class="fill" data-w="${w}">${sd>=0.001?`<span class="whisk" style="left:calc(100% - ${sdw}px);width:${Math.max(4,sdw*2)}px"></span>`:''}</div></div>
    <div class="val">${F(v)}<span class="sd"> ±${sd.toFixed(3)}</span></div></div>`}).join('');
  requestAnimationFrame(()=>box.querySelectorAll('.fill').forEach((f,i)=>setTimeout(()=>f.style.width=f.dataset.w+'%',i*55)));
  const cap={tr:'Bars show test ROC-AUC; whiskers ± std across seeds. Boosters cluster tightly ~0.80.',
@@ -500,17 +500,22 @@ document.getElementById('s-cat').onclick=()=>setShap('CatBoost');document.getEle
  onView(s,()=>s.querySelectorAll('.ab').forEach((b,i)=>setTimeout(()=>b.setAttribute('width',b.dataset.w),i*70)));})();
 
 /* efficiency scatter */
-(function(){const s=document.getElementById('c-eff');const W=440,H=300,pl=42,pb=36,pt=14,pr=18;
- const xs=[8,300],ymin=0.74,ymax=0.81;const lx=v=>Math.log10(v);
+(function(){const s=document.getElementById('c-eff');const W=440,H=300,pl=42,pb=36,pt=20,pr=22;
+ const xs=[8,300],ymin=0.74,ymax=0.815;const lx=v=>Math.log10(v);
  const X=t=>pl+(lx(t)-lx(xs[0]))/(lx(xs[1])-lx(xs[0]))*(W-pl-pr);
  const Y=a=>(H-pb)-((a-ymin)/(ymax-ymin))*(H-pt-pb);
+ // name -> [label, dx, dy, text-anchor] — hand-placed to avoid the ~0.80 cluster colliding
+ const LAB={CatBoost:["CatBoost",7,-9,"start"],XGBoost:["XGBoost",-7,-9,"end"],
+   LightGBM:["LightGBM",0,19,"middle"],RandomForest:["RF",-7,-9,"end"],
+   GradientBoosting:["GBM(sk)",0,19,"middle"],DecisionTree:["DT",9,4,"start"],AdaBoost:["Ada",9,4,"start"]};
  let g='';[0.74,0.76,0.78,0.80].forEach(a=>g+=`<line x1="${pl}" y1="${Y(a)}" x2="${W-pr}" y2="${Y(a)}" stroke="${CONTOUR}"/><text x="${pl-7}" y="${Y(a)+4}" text-anchor="end" font-size="10" fill="${INK2}">${a.toFixed(2)}</text>`);
  [10,30,100,300].forEach(t=>g+=`<text x="${X(t)}" y="${H-12}" text-anchor="middle" font-size="10" fill="${INK2}">${t}s</text>`);
  g+=`<text x="${W-pr}" y="${H-24}" text-anchor="end" font-size="10" fill="${INK2}">fit time (log) →</text>`;
  BENCH.filter(b=>!b.base&&b.fit>0).forEach(b=>{const col=/Boost|GBM|Cat/.test(b.m)?BLUE:b.m==='RandomForest'?TEAL:"#A8916A";
-  g+=`<circle class="ef" cx="${X(b.fit)}" cy="${Y(b.tr)}" r="0" data-r="5.5" fill="none" stroke="${col}" stroke-width="1.8"/>
-   <circle cx="${X(b.fit)}" cy="${Y(b.tr)}" r="2" fill="${col}"/>
-   <text x="${X(b.fit)+9}" y="${Y(b.tr)+4}" font-size="10" fill="${col}" font-weight="700">${b.m==='GradientBoosting'?'GBM(sk)':b.m==='RandomForest'?'RF':b.m==='DecisionTree'?'DT':b.m==='AdaBoost'?'Ada':b.m}</text>`});
+  const L=LAB[b.m],x=X(b.fit),y=Y(b.tr);
+  g+=`<circle class="ef" cx="${x}" cy="${y}" r="0" data-r="5" fill="none" stroke="${col}" stroke-width="1.8"/>
+   <circle cx="${x}" cy="${y}" r="2" fill="${col}"/>
+   <text x="${x+L[1]}" y="${y+L[2]}" text-anchor="${L[3]}" font-size="10" fill="${col}" font-weight="700">${L[0]}</text>`});
  s.innerHTML=g;s.querySelectorAll('.ef').forEach(c=>c.style.transition='r .5s ease');
  onView(s,()=>s.querySelectorAll('.ef').forEach((c,i)=>setTimeout(()=>c.setAttribute('r',c.dataset.r),i*60)));})();
 
