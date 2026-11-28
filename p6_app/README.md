@@ -1,6 +1,6 @@
 # p6_app — AERO frontend
 
-Functional UI for the Flight Departure Delay project (marking-scheme component 4).
+The functional UI for the Flight Departure Delay project.
 AERIX "chart-paper" design system: B612 + Newsreader, vellum/ink palette, no cards,
 D3-style SVG charts with draw-in animation. All numbers are the real pipeline output
 from `outputs/results/*.json` and `outputs/tables/*`.
@@ -38,7 +38,7 @@ the illustrative score until a trained model is wired in.
 3. In `index.html`, point the Predict button at `fetch('/api/predict', …)` instead of
    the client-side stub (one function to swap).
 
-## Design tokens (match AERIX, from SIH2026-main/web/src/index.css)
+## Design tokens (AERIX design system)
 vellum `#F0F2EE` · ink `#1A2B3C` · ink-2 `#4A5A68` · contour `#C9D0CB`
 route-blue `#2A5FA5` · route-mag `#B0286A` · route-teal `#2F7D6D`
 fonts: B612 (UI/mono) · Newsreader (headlines/prose).

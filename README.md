@@ -107,9 +107,8 @@ python p5_analysis/analysis_f_importance.py    # feature importance (needs P4 + 
 
 ## Frontend / UI (p6_app)
 
-A functional UI integrated with the pipeline (marking-scheme component 4 —
-*Additional Project Development & UI*). Zero build; shows the **real** pipeline
-output and lets you score a flight at checkpoint T.
+A functional UI integrated with the pipeline. Zero build; shows the **real**
+pipeline output and lets you score a flight at checkpoint T.
 
 ```bash
 # Option A — standalone (no backend): just open the file
