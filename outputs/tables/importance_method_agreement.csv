@@ -1,0 +1,10 @@
+model,pair,spearman
+XGBoost,built-in vs permutation,0.748
+XGBoost,SHAP vs built-in,0.888
+XGBoost,SHAP vs permutation,0.732
+LightGBM,built-in vs permutation,0.567
+LightGBM,SHAP vs built-in,0.928
+LightGBM,SHAP vs permutation,0.541
+CatBoost,built-in vs permutation,0.72
+CatBoost,SHAP vs built-in,0.843
+CatBoost,SHAP vs permutation,0.644

@@ -1,10 +1,36 @@
+# =============================================================================
+# ML_Project  — Flight Departure Delay Prediction
+# =============================================================================
+
+# ----- Generated outputs (regenerate locally by running the scripts) ---------
+data/features_v1.csv
+data/features_v1_info.json
+outputs/models/
+outputs/predictions/
+catboost_info/
+
+# ----- Python cache ----------------------------------------------------------
 __pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# ----- Virtual environments --------------------------------------------------
 .venv/
+venv/
+env/
+.env
 
-T_ONTIME_MARKETING.csv
-Consumer_Airfare_Report__Table_2_-_Top_1_000_City-Pair_Markets_20240710.csv
+# ----- IDE / OS --------------------------------------------------------------
+.idea/
+.vscode/
+*.DS_Store
+Thumbs.db
 
-features_out/*.npy
-features_out/preprocessor.joblib
-results/models/
-results/preds/
+# ----- Jupyter ---------------------------------------------------------------
+.ipynb_checkpoints/
+
+# NOTE: data/ and outputs/figures/ outputs/tables/ outputs/results/ ARE
+#       committed so that anyone who clones the repo can run all scripts
+#       without downloading the raw data separately.

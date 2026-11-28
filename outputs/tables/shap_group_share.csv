@@ -1,0 +1,8 @@
+,XGBoost,LightGBM,CatBoost
+calendar,0.0856,0.0959,0.1043
+schedule_static,0.169,0.1826,0.1534
+aircraft_schedule,0.076,0.0814,0.0886
+aircraft_observed,0.3892,0.3535,0.317
+congestion_scheduled,0.0289,0.0383,0.0665
+congestion_observed,0.1871,0.1721,0.1935
+historical_rates,0.0641,0.0763,0.0768

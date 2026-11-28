@@ -1,0 +1,14 @@
+,value
+flights,558715
+days,31
+date_range,2024-01-01 to 2024-01-31
+operating_carriers,21
+origin_markets,327
+routes,4494
+aircraft (tails),5898
+LATE rate (>=15 min),0.2305
+median DEP_DELAY,-2.0
+mean DEP_DELAY,15.81
+share departed early (<0),0.5593
+share delayed > 3 h,0.0185
+missing values (any column),0
