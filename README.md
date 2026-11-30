@@ -101,6 +101,13 @@ python p5_analysis/compare_results.py          # summary table
 python p2_eda_features/visualizations.py       # feature & comparison figures
 python p5_analysis/analysis_f_shap.py          # SHAP explanations  (needs P4 models)
 python p5_analysis/analysis_f_importance.py    # feature importance (needs P4 + SHAP)
+
+# 8. Extra evaluation (report sections on curves, errors, ablation, PCA, cost)
+python p5_analysis/refit_predictions.py        # refit with stored best params -> test + dev OOF predictions
+python p5_analysis/analysis_errors.py          # ROC/PR curves, thresholds, error analysis, fold prevalence
+python p5_analysis/ablation_groups.py          # retrained drop-one / only-one group ablation (XGBoost)
+python p5_analysis/pca_experiment.py           # PCA (train-fold fit) vs original features (XGBoost)
+python p5_analysis/benchmark_inference.py      # model size + inference time (run on an idle machine)
 ```
 
 ---

@@ -1,0 +1,316 @@
+% =====================================================================
+% report_additions.tex — replacements for the MISSING blocks in the report.
+% Each block below is self-contained; paste it where the placeholder was.
+% Figure paths are relative to the repo root; adjust \graphicspath if needed.
+% Needs: \usepackage{graphicx,booktabs}
+% Produced by (see README, step 8):
+%   p5_analysis/refit_predictions.py   p5_analysis/analysis_errors.py
+%   p5_analysis/ablation_groups.py     p5_analysis/pca_experiment.py
+%   p5_analysis/benchmark_inference.py
+% =====================================================================
+
+
+% ---------------------------------------------------------------------
+% (A) PER-FOLD PREVALENCE   [replaces "MISSING: per-fold prevalence"]
+% ---------------------------------------------------------------------
+\paragraph{Per-fold prevalence.}
+The LATE rate is not stationary over January (Table~\ref{tab:fold-prev},
+Fig.~\ref{fig:fold-prev}). The evaluation window of fold~1 (Jan 13--15, which
+includes the MLK holiday weekend) has a LATE rate of 37.8\%, and the rate falls
+with every later window: 27.2\% (fold~2), 21.2\% (fold~3) and 15.2\% on the test
+week. The training windows stay at 21--27\%. Because the PR-AUC of a no-skill
+classifier equals the prevalence, PR-AUC falls in step: all three boosting models
+go from $\approx$0.78 on fold~1 to $\approx$0.60 on test. Most of the gap between
+the CV PR-AUC ($\approx$0.71) and the test PR-AUC ($\approx$0.60) is therefore a
+change in base rate, not overfitting. ROC-AUC does not depend on prevalence and
+is almost the same in CV (0.806--0.811) and on test (0.804--0.806). Because
+fold~1 is atypical, the CV PR-AUC averages over very different base rates; its
+large standard deviation ($\approx$0.055) mostly reflects this, not instability
+of the models.
+
+\begin{table}[h]\centering\small
+\caption{LATE rate per forward-chaining split, and mean PR-AUC (3 seeds) on the
+evaluation window.}\label{tab:fold-prev}
+\begin{tabular}{llrrrrrrr}\toprule
+Split & Eval.\ window & $n_\text{train}$ & $n_\text{eval}$ & LATE train & LATE eval & XGB & LGBM & CatB \\\midrule
+Fold 1 & Jan 13--15 & 204{,}715 & 48{,}878 & 21.3\% & 37.8\% & 0.779 & 0.786 & 0.786 \\
+Fold 2 & Jan 17--19 & 271{,}193 & 54{,}987 & 25.1\% & 27.2\% & 0.709 & 0.715 & 0.713 \\
+Fold 3 & Jan 21--23 & 341{,}432 & 55{,}115 & 26.6\% & 21.2\% & 0.653 & 0.657 & 0.656 \\
+Test   & Jan 25--31 & 412{,}783 & 128{,}773 & 25.6\% & 15.2\% & 0.597 & 0.594 & 0.598 \\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{outputs/figures/eval_06_fold_prevalence.png}
+\caption{(a) LATE rate in the training and evaluation window of each split.
+(b) PR-AUC of the boosting models per evaluation window; the dotted line is
+the no-skill PR-AUC (= prevalence).}\label{fig:fold-prev}
+\end{figure}
+
+
+% ---------------------------------------------------------------------
+% (B) ROC AND PRECISION–RECALL CURVES   [replaces "MISSING: ROC and PR curves"]
+% ---------------------------------------------------------------------
+\paragraph{ROC and precision--recall curves.}
+Fig.~\ref{fig:curves} shows the test-set curves of all seven models. They use
+the seed-averaged probabilities: every model was refit on Jan 1--23 with its
+stored best hyper-parameters and seeds 0--2. The refit reproduces the stored
+test PR-AUC exactly for the four scikit-learn models and to within $\pm$0.002
+for XGBoost, LightGBM and CatBoost (library-level nondeterminism). The three
+gradient-boosting libraries and the random forest are almost indistinguishable
+along the whole curve, so no ranking among them at one operating point would
+reverse at another. The single decision tree is below them everywhere, and
+AdaBoost is the only model whose precision drops quickly at low recall. At a
+recall of 0.4 the boosting models still have precision 0.72--0.74; at a
+recall of 0.6 precision has fallen to 0.45--0.46.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{outputs/figures/eval_01_roc_pr_curves.png}
+\caption{ROC (a) and precision--recall (b) curves on the test week
+(128{,}773 flights). The legend gives ROC-AUC and PR-AUC (average precision).}
+\label{fig:curves}
+\end{figure}
+
+
+% ---------------------------------------------------------------------
+% (C) THRESHOLDED METRICS + ERROR ANALYSIS   [replaces "MISSING: Error analysis ..."]
+% ---------------------------------------------------------------------
+\subsection*{Error analysis}
+\paragraph{Decision threshold.}
+We use two thresholds, and neither is chosen on the test set: the default 0.5,
+and the F1-optimal threshold on the pooled out-of-fold development predictions
+(the three validation folds, seed~0). Table~\ref{tab:thr} gives the resulting
+test metrics. The default 0.5 means different things for different models. The
+boosting libraries are trained unweighted, so at 0.5 they are conservative:
+precision $\approx$0.78, recall $\approx$0.37, and only 7\% of flights are
+flagged. The scikit-learn models use balanced class weights, so at 0.5 they flag
+13--18\% of flights. The dev-chosen threshold puts every model at a similar
+operating point: precision 0.64--0.69, recall 0.41--0.45, F1 0.51--0.53
+(AdaBoost 0.47). Because dev prevalence ($\approx$29\%) is about twice test
+prevalence (15\%), the dev threshold flags only $\approx$10\% of test flights,
+which is fewer than are actually late.
+
+\begin{table}[h]\centering\small
+\caption{Test metrics at the default threshold and at the F1-optimal threshold
+chosen on development data (out-of-fold).}\label{tab:thr}
+\begin{tabular}{l rrrr r rrrrr}\toprule
+ & \multicolumn{4}{c}{threshold 0.5} & & \multicolumn{5}{c}{F1-optimal on dev}\\
+ \cmidrule(lr){2-5}\cmidrule(lr){7-11}
+Model & P & R & F1 & FPR & & $t$ & P & R & F1 & FPR\\\midrule
+XGBoost          & .798 & .362 & .498 & .016 && .35 & .674 & .442 & .534 & .039\\
+LightGBM         & .770 & .373 & .502 & .020 && .36 & .640 & .448 & .527 & .045\\
+CatBoost         & .785 & .367 & .500 & .018 && .37 & .677 & .439 & .533 & .038\\
+Random Forest    & .572 & .504 & .536 & .068 && .60 & .694 & .421 & .524 & .033\\
+Gradient Boost.  & .568 & .497 & .530 & .068 && .61 & .685 & .418 & .519 & .035\\
+Decision Tree    & .470 & .542 & .503 & .110 && .64 & .670 & .412 & .511 & .037\\
+AdaBoost         & .415 & .481 & .445 & .122 && .53 & .469 & .463 & .466 & .094\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.85\linewidth]{outputs/figures/eval_02_confusion.png}
+\caption{Confusion matrices of LightGBM (highest CV PR-AUC, the model chosen on
+development data) on the test week.}\label{fig:conf}
+\end{figure}
+
+\paragraph{False negatives versus false positives.}
+At the dev-chosen threshold LightGBM misses 10{,}839 of 19{,}628 late flights
+(FNR 55\%) and raises 4{,}934 false alarms (FPR 4.5\%) (Fig.~\ref{fig:conf}).
+Missed delays are therefore the main failure mode. Fig.~\ref{fig:delay} shows
+which flights are missed. Only $\approx$30\% of flights delayed 15--29\,min are
+flagged, compared with $\approx$60\% of flights delayed 60--119\,min. Many false
+negatives are marginal delays close to the 15-minute cut-off. Delays of
+$\geq$2\,h are caught slightly less often than 1--2\,h delays, plausibly
+because very long delays more often start with events that cannot be seen at the
+checkpoint. False positives are concentrated just below the cut-off:
+9--10\% of flights departing 0--14\,min late are flagged, compared with 2\% of
+flights that left early.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.8\linewidth]{outputs/figures/eval_04_errors_by_delay.png}
+\caption{Share of test flights predicted LATE, by their actual departure delay
+(dev-chosen thresholds). The shaded region is the positive class.}
+\label{fig:delay}
+\end{figure}
+
+\paragraph{Errors by hour, day, carrier and origin.}
+Fig.~\ref{fig:groups} breaks the errors of LightGBM down by group. The clearest
+pattern is time of day. Morning departures (05--09\,h) have the highest miss rate
+(FNR 75--88\%): little has been observed by the checkpoint (most aircraft have
+not flown yet, and airports have little recent activity), and delays are rare
+(7--12\%). From noon onwards the FNR falls to 45--51\% while the FPR rises to
+5--7\%, following the build-up of propagated delay during the day. Across the
+test week the FNR rises from 49\% (Thu 25 Jan, LATE rate 23\%) to 64\%
+(Wed 31 Jan, 9\%): late flights on quiet days are harder to catch. By carrier,
+Delta (DL) has the highest miss rate of the large carriers (FNR 73\%, FPR 1.6\%),
+while Southwest (WN) and American (AA) are near 50--54\%. The one outlier is
+Air Wisconsin (ZW, 842 flights, LATE rate 44\%), where the model flags many
+flights (FPR 44\%, FNR 18\%). Among the 15 busiest origin markets, Houston
+(67\%) and Atlanta (66\%) have the highest FNR, and Dallas/Fort Worth has the
+highest FPR (8.4\%).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{outputs/figures/eval_03_errors_by_group.png}
+\caption{FNR (missed LATE) and FPR (false alarms) of LightGBM by scheduled
+hour, day, operating carrier and the 15 busiest origin markets; the black marker
+is the actual LATE rate. Full tables: \texttt{outputs/tables/eval\_errors\_by\_*.csv}.}
+\label{fig:groups}
+\end{figure}
+
+\paragraph{Error differences across models.}
+All seven models fail in the same places (Fig.~\ref{fig:models}). Their FNR and
+FPR curves over the day are almost the same shape, and the sets of misclassified
+flights overlap heavily: the Jaccard overlap is 0.81--0.82 among the three
+boosting libraries and 0.88 between Random Forest and Gradient Boosting. The
+errors are therefore driven mostly by missing information at the checkpoint, not
+by the choice of learner, so averaging these models is unlikely to help much.
+AdaBoost is the exception (overlap 0.45--0.53): it raises many more
+false alarms in the afternoon and evening (FPR up to 18\%) in exchange for a
+lower FNR.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{outputs/figures/eval_05_errors_across_models.png}
+\caption{(a, b) FNR and FPR by departure hour for every model at its
+dev-chosen threshold. (c) Jaccard overlap between the sets of misclassified
+test flights.}\label{fig:models}
+\end{figure}
+
+
+% ---------------------------------------------------------------------
+% (D) RETRAINED ABLATION   [replaces "MISSING: retrained ablation results"]
+% ---------------------------------------------------------------------
+\paragraph{Retrained feature-group ablation.}
+To complement the post-hoc permutation and SHAP importances, XGBoost was
+\emph{retrained} for each of the 7 feature groups, once without that group
+(drop-one-group) and once with only that group (only-one-group). Hyper-parameters
+were fixed to those of the full model (depth 6, 300 trees), and the same protocol
+was used (3 folds $\times$ 3 seeds for CV, 3 seeds on test). Results are in
+Table~\ref{tab:abl} and Fig.~\ref{fig:abl}. \emph{Aircraft observed} (the state
+of the aircraft's previous legs at the checkpoint) is the only group the model
+cannot do without. Removing it drops test PR-AUC from 0.599 to 0.383, and on its
+own it reaches 0.547, i.e.\ 91\% of the full model with 8 of 55 features. Removing
+\emph{congestion observed} costs 0.018; removing any other group changes PR-AUC by
+at most 0.004, the size of the seed-to-seed noise. Removing the calendar group even
+improves test PR-AUC slightly (+0.003). Several groups are informative on their own
+(aircraft schedule 0.313, congestion observed 0.279) but redundant given the rest:
+the historical-rate and schedule features mostly repeat information the observed
+features already carry. This agrees with the group-permutation and SHAP
+results.
+
+\begin{table}[h]\centering\small
+\caption{Retrained group ablation, XGBoost (mean over 3 seeds; CV also over 3 folds).}
+\label{tab:abl}
+\begin{tabular}{lr rrr rrr}\toprule
+ & & \multicolumn{3}{c}{Drop this group} & \multicolumn{3}{c}{Only this group}\\
+ \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Group & \#feat & CV PR & Test PR & Test ROC & CV PR & Test PR & Test ROC\\\midrule
+All features (reference)  & 55 & .713 & .599 & .806 & -- & -- & -- \\
+Calendar                  & 9  & .715 & .602 & .808 & .342 & .176 & .576\\
+Schedule (static)         & 9  & .719 & .597 & .803 & .388 & .231 & .637\\
+Aircraft schedule         & 5  & .711 & .595 & .804 & .443 & .313 & .662\\
+Aircraft observed         & 8  & .524 & .383 & .716 & .673 & .547 & .766\\
+Congestion (scheduled)    & 5  & .713 & .595 & .804 & .317 & .169 & .542\\
+Congestion observed       & 11 & .694 & .581 & .792 & .477 & .279 & .667\\
+Historical rates          & 8  & .714 & .596 & .806 & .366 & .200 & .601\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{outputs/figures/ablation_01_groups.png}
+\caption{(a) Change in PR-AUC when one group is removed and XGBoost retrained.
+(b) PR-AUC with only one group. Dashed: all 55 features; dotted: no-skill.}
+\label{fig:abl}
+\end{figure}
+
+
+% ---------------------------------------------------------------------
+% (E) PCA EXPERIMENT   [replaces "MISSING: PCA experiment" / Section 8.4]
+% ---------------------------------------------------------------------
+\paragraph{PCA.}
+PCA was applied to the 48 numeric features of the current table. The 7
+categorical columns have no metric scale and are left out of PCA. Inside every
+split, preprocessing was fitted on the training part only (each CV training
+fold, and Jan 1--23 for the test refit): median imputation, then z-scoring,
+then PCA. On the development data, 15 components explain 80\% of the variance,
+23 explain 90\%, 29 explain 95\% and 39 explain 99\% (Fig.~\ref{fig:pca-var}).
+The 95\% rule gives $k=29$ in every fold. The leading components are easy to
+read: PC1 (16\%) is time of day (departure hour, hour-of-day late rate, leg
+number), PC3 (8\%) is airport size (origin flight counts), and PC5 (6\%) is the
+observed state of the previous leg (\texttt{last\_observed\_leg\_delay},
+\texttt{prev\_leg\_delay\_lb}, \dots).
+
+XGBoost with the fixed full-model hyper-parameters was then trained on the PCA
+features, using the same CV/test protocol as the benchmark
+(Table~\ref{tab:pca}, Fig.~\ref{fig:pca-perf}). PCA clearly hurts: with 29
+components plus the categorical columns, test PR-AUC falls from 0.599 to 0.482
+(CV 0.713$\rightarrow$0.646; test ROC-AUC 0.806$\rightarrow$0.763). Even keeping all 48 components, which is only a
+rotation of the original features, reaches just 0.520. Trees split on one
+feature at a time, so a rotation that mixes the strongest feature group (the
+sparse, often-missing previous-leg features, which make up much of PC5) with
+weaker features removes the axis-aligned thresholds the trees rely on. Imputing
+those features also discards the information in whether a value is missing. A
+side result: the 48 numeric features without the categorical columns do as well
+as all 55 (test 0.600 vs.\ 0.599), so the high-cardinality categorical columns
+add nothing beyond the target-rate features. PCA is therefore not used in the
+final pipeline.
+
+\begin{table}[h]\centering\small
+\caption{XGBoost on PCA vs.\ original features (CV: 3 folds $\times$ 3 seeds; test: 3 seeds).}
+\label{tab:pca}
+\begin{tabular}{lrrrr}\toprule
+Feature set & $k$ & CV PR-AUC & Test PR-AUC & Test ROC-AUC\\\midrule
+Original 55 features            & --  & .713 $\pm$ .052 & .599 & .806\\
+PCA 95\% + 7 categorical        & 29  & .646 $\pm$ .068 & .482 & .763\\
+Original 48 numeric only        & --  & .720 $\pm$ .052 & .600 & .806\\
+PCA 95\% only                   & 29  & .658 $\pm$ .068 & .498 & .770\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.75\linewidth]{outputs/figures/pca55_01_variance.png}
+\caption{Explained variance of the 48 standardised numeric features (PCA fitted on Jan 1--23).}
+\label{fig:pca-var}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{outputs/figures/pca55_02_performance.png}
+\caption{(a) PR-AUC of XGBoost on $k$ components plus the categorical columns
+(seed 0). (b) PCA vs.\ original features under the full protocol.}
+\label{fig:pca-perf}
+\end{figure}
+
+
+% ---------------------------------------------------------------------
+% (F) INFERENCE TIME AND MODEL SIZE   [replaces "MISSING: inference time and model size"]
+% ---------------------------------------------------------------------
+\paragraph{Inference time and model size.}
+Table~\ref{tab:cost} and Fig.~\ref{fig:cost} give the deployment cost of the
+seed-0 models refit on all development data. They were measured on one laptop
+(AMD x86-64 CPU, 12 logical cores, Windows 11) with no other load. Batch inference time
+is the best of 5 runs over the full test set; single-flight latency is the median
+of 200 one-row calls. All models score the whole test week (128{,}773 flights) in
+under 1.2\,s, i.e.\ 0.4--9\,$\mu$s per flight. Prediction cost is therefore
+negligible for a system that scores each flight once, two hours before departure.
+Single-row latency is dominated by per-call library overhead, not by the trees.
+It is highest for the random forest (49\,ms, which starts a thread pool on
+every call) and XGBoost (9\,ms, DMatrix construction with categoricals). The
+differences that matter are size and training time. The random forest is 76\,MB
+and takes 266\,s to train, while the three boosting libraries are 5--7\,MB and
+train in 13--77\,s with slightly better PR-AUC. XGBoost is the cheapest of them
+to train (13\,s).
+
+\begin{table}[h]\centering\small
+\caption{Model size and inference/training time (seed-0 model, full dev data).}
+\label{tab:cost}
+\begin{tabular}{lrrrrr}\toprule
+Model & Size (MB) & Batch ($\mu$s/flight) & 1 flight (ms) & Train (s) & Test PR-AUC\\\midrule
+XGBoost          & 5.01  & 3.3 & 9.3  & 13  & .597\\
+LightGBM         & 4.84  & 9.1 & 6.2  & 38  & .594\\
+CatBoost         & 7.17  & 4.4 & 2.5  & 77  & .598\\
+Random Forest    & 76.42 & 3.9 & 48.8 & 266 & .590\\
+Gradient Boost.  & 0.15  & 2.7 & 1.5  & 161 & .583\\
+Decision Tree    & 0.11  & 0.4 & 1.0  & 11  & .562\\
+AdaBoost         & 0.01  & 1.5 & 2.4  & 19  & .442\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{outputs/figures/eval_07_inference_size.png}
+\caption{Model size, batch and single-flight inference time, and training time
+(log scales). Models sorted by test PR-AUC.}\label{fig:cost}
+\end{figure}
